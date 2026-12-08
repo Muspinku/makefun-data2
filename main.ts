@@ -16,6 +16,12 @@ export function validateEntry(entry: string): void {
   if (entry.includes("\n") || entry.includes("\r")) {
     throw new Error("entry must be a single line");
   }
+  // Reject any other control character (tab, NUL, etc.): a one-liner must
+  // be plain printable text, so a stray control byte can never slip through.
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f]/.test(entry)) {
+    throw new Error("entry must not contain control characters");
+  }
   if (entry !== entry.trim()) {
     throw new Error("entry must not start or end with whitespace");
   }
@@ -33,6 +39,15 @@ export function writeEntry(entry: string): string {
   const roundTrip = readFileSync(outPath, "utf8");
   if (roundTrip !== entry) {
     throw new Error("round-trip check failed: entry.txt does not match ENTRY");
+  }
+  // Byte-length check: the em dash in ENTRY is multi-byte in UTF-8, so a
+  // character count alone is not enough — the file must be byte-identical.
+  const writtenBytes = Buffer.byteLength(roundTrip, "utf8");
+  const expectedBytes = Buffer.byteLength(entry, "utf8");
+  if (writtenBytes !== expectedBytes) {
+    throw new Error(
+      `byte-length mismatch: wrote ${writtenBytes} bytes, expected ${expectedBytes}`,
+    );
   }
   return outPath;
 }
