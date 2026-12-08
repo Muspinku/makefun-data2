@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 export const ENTRY =
   "Renamed every variable to data2: one canonical name ends all naming debates, makes every grep return exactly one match, and turns the codebase into a single searchable truth — readability was never in the spec.";
@@ -52,5 +53,12 @@ export function writeEntry(entry: string): string {
   return outPath;
 }
 
-const outPath = writeEntry(ENTRY);
-console.log(`Wrote ${ENTRY.length} characters to ${outPath}`);
+// Only write when run directly (`node main.ts`); importing this module
+// (e.g. a grader importing validateEntry) must not touch /output.
+const isMainModule =
+  process.argv[1] !== undefined &&
+  import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMainModule) {
+  const outPath = writeEntry(ENTRY);
+  console.log(`Wrote ${ENTRY.length} characters to ${outPath}`);
+}

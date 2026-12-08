@@ -8,7 +8,7 @@ One-line entry for the make.fun bounty **"Why Every Variable Is Now data2: The O
 
 > Renamed every variable to data2: one canonical name ends all naming debates, makes every grep return exactly one match, and turns the codebase into a single searchable truth — readability was never in the spec.
 
-Entry: **212 characters** (cap 280), a single line, no trailing newline in the output file.
+Entry: **210 characters** (212 bytes in UTF-8 — the em dash is multi-byte), cap 280, a single line, no trailing newline in the output file.
 
 ## Run it
 
